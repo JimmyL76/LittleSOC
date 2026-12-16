@@ -1,0 +1,3 @@
+# store and check out text as LF on every machine
+# a makefile with CRLF line endings breaks under wsl, and generated .mem files must not change per checkout
+* text=auto eol=lf
