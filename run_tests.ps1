@@ -43,6 +43,10 @@
     Default: $env:TEMP\littlesoc_sim
 .PARAMETER Quiet
     Write simulator output to each log only, not to the console.
+.PARAMETER CpuRoot
+    Use this directory instead of the LittleRISC-V submodule.
+.PARAMETER GpuRoot
+    Use this directory instead of the LittleGPU submodule.
 .EXAMPLE
     .\run_tests.ps1 --list
     .\run_tests.ps1 tb_smoke
@@ -57,14 +61,19 @@ param(
     [Alias('l')]
     [switch]$List,
     [string]$BuildRoot,
-    [switch]$Quiet
+    [switch]$Quiet,
+    [string]$CpuRoot,
+    [string]$GpuRoot
 )
 
 # --- Roots ------------------------------------------------------------------
+# the submodules by default. -CpuRoot and -GpuRoot point at another checkout, for
+# example the owning repository, so uncommitted changes there can be tested before
+# a commit exists to pin
 $roots = @{
     soc = $PSScriptRoot
-    gpu = Join-Path $PSScriptRoot 'LittleGPU'
-    cpu = Join-Path $PSScriptRoot 'LittleRISC-V'
+    gpu = if ($GpuRoot) { $GpuRoot } else { Join-Path $PSScriptRoot 'LittleGPU' }
+    cpu = if ($CpuRoot) { $CpuRoot } else { Join-Path $PSScriptRoot 'LittleRISC-V' }
 }
 
 # --- Source map -------------------------------------------------------------
@@ -73,11 +82,29 @@ $roots = @{
 # exist yet is listed as planned and skipped, so entries can be added early.
 $gpuCommon = 'gpu:Src/common.sv'
 $gpuTbPkg  = 'gpu:Testbenches/tb_common.sv'
+# whole LittleRISC-V design, in dependency order, as complete_risc_v instantiates it
+$cpuRtl = @('clk_div.sv', 'REG.sv', 'memory.sv', 'mmio_controller.sv', 'uart.sv',
+            'debug_controller.sv', 'io_controller.sv', 'risc_v.sv', 'complete_risc_v.sv') | ForEach-Object { "cpu:Src/$_" }
 
 $testSpecs = [ordered]@{
     # runner and submodule-pin self-test, no DUT
     'tb_smoke' = @{
         Files = @($gpuCommon, $gpuTbPkg, 'soc:Testbenches/tb_smoke.sv')
+    }
+    # live in LittleRISC-V, which has no runner of its own
+    'tb_mmio_decode' = @{
+        Files = @('cpu:Src/mmio_controller.sv', 'cpu:Testbenches/tb_mmio_decode.sv')
+    }
+    'tb_cpu_mul' = @{
+        Files = @($cpuRtl + 'cpu:Testbenches/tb_cpu_mul.sv')
+    }
+    'tb_cpu_x0' = @{
+        Files = @($cpuRtl + 'cpu:Testbenches/tb_cpu_x0.sv')
+    }
+    # measurement #1. needs the image: cd Sw; make TARGET=gemm_cpu
+    'tb_cpu_gemm' = @{
+        Files = @($cpuRtl + 'soc:Testbenches/tb_cpu_gemm.sv')
+        Image = 'soc:Sw/Build/gemm_cpu.mem'
     }
     # lives in LittleGPU, run here so one command covers the whole system
     'tb_axil_gpu_ctrl' = @{
@@ -123,15 +150,23 @@ $ErrorActionPreference = 'Continue'
 # --- Availability -----------------------------------------------------------
 $available = [ordered]@{}
 $planned   = @()
+$notBuilt  = @{}
 foreach ($name in $testSpecs.Keys) {
     $files = $testSpecs[$name].Files | ForEach-Object { Resolve-SrcPath $_ }
     $missing = $files | Where-Object { -not (Test-Path $_) }
-    if ($missing) { $planned += $name } else { $available[$name] = $files }
+    if ($missing) { $planned += $name; continue }
+    # a test that runs a program needs its image built first, see Sw/makefile
+    if ($testSpecs[$name].Image) {
+        $img = Resolve-SrcPath $testSpecs[$name].Image
+        if (-not (Test-Path $img)) { $notBuilt[$name] = $testSpecs[$name].Image; continue }
+    }
+    $available[$name] = $files
 }
 
 if ($List) {
     $available.Keys | Sort-Object
-    if ($planned) { Write-Host "(planned, sources not written yet: $($planned -join ', '))" -ForegroundColor DarkGray }
+    if ($planned)  { Write-Host "(planned, sources not written yet: $($planned -join ', '))" -ForegroundColor DarkGray }
+    if ($notBuilt.Count) { Write-Host "(program image not built yet, run make in Sw: $(($notBuilt.Keys | ForEach-Object { "$_ needs $($notBuilt[$_])" }) -join ', '))" -ForegroundColor DarkGray }
     return
 }
 
@@ -143,6 +178,7 @@ if (-not $Tests -or $Tests -contains 'all') {
     foreach ($t in $Tests) {
         if ($available.Contains($t))  { $selected += $t }
         elseif ($planned -contains $t) { Write-Warning "Test '$t' is planned but its source files do not exist yet" }
+        elseif ($notBuilt.ContainsKey($t)) { Write-Warning "Test '$t' needs its program image $($notBuilt[$t]). Build it in WSL: cd Sw; make TARGET=$([System.IO.Path]::GetFileNameWithoutExtension($notBuilt[$t]))" }
         else                           { Write-Warning "Unknown test '$t' (use --list to see names)" }
     }
 }
