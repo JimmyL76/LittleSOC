@@ -23,7 +23,9 @@ Tasks follow the phases in design.md section "Sequencing". Tracks 2A, 2B and 2C 
   - [x] 1.3.2 Add `LittleRISC-V` and `LittleGPU` as submodules from their GitHub URLs, pinned to the current `main` commits (LittleRISC-V `491710a`, LittleGPU `5f5fac7`)
   - [x] 1.3.3 Create the directory layout from design.md section "Repository layout"
   - _Requirements: 1.1, 1.2, 1.6_
-- [ ] 1.4 Write `little-soc/run_tests.ps1` on the LittleGPU pattern, with a per-test source map that pulls RTL from both submodules, `-BuildRoot` defaulting to `$env:TEMP\little_soc_sim`, and Vivado 2025.2 path discovery. Each test copies its `instr.mem` and generated `.mem` files into its build directory
+- [x] 1.4 Write `little-soc/run_tests.ps1` on the LittleGPU pattern, with a per-test source map that pulls RTL from both submodules, `-BuildRoot` defaulting to `$env:TEMP\little_soc_sim`, and Vivado 2025.2 path discovery. Each test copies its `instr.mem` and generated `.mem` files into its build directory
+  - Verified: `--list`, `-Parallel`, bad and planned names (exit 2), `xvlog` nonzero on a syntax error, and seven status-classifier cases. `Testbenches/tb_smoke.sv` is the runner self-test and has no DUT
+  - Found and fixed on the way: a positional-binding bug that sent the first test name into `-BuildRoot`. LittleGPU's own `run_tests.ps1` and `run_sim.ps1` had the same bug since `-BuildRoot` was added, so they are fixed too (LittleGPU commit not pushed, submodule pin not moved yet)
   - _Requirements: 18.1, 18.2, 18.3_
 - [ ] 1.5 Write `Sw/gen_gemm_data.py`, seeded, with elements in `[-128, 127]`
   - [ ] 1.5.1 Emit `gemm_data.h` with `const int32_t A_init[1024], B_init[1024]`
