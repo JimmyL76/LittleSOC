@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Batch-run little-soc SystemVerilog testbenches in Vivado XSim (no GUI).
+    Batch-run LittleSOC SystemVerilog testbenches in Vivado XSim (no GUI).
 .DESCRIPTION
     Compiles each test's sources with xvlog, elaborates with xelab, and runs with
     xsim -R. Each test builds in its own directory under -BuildRoot so tests can
@@ -13,7 +13,7 @@
     A test's top module name is identical to its testbench file name. Compile
     order is the order listed in the source map.
 
-    Build output defaults to $env:TEMP\little_soc_sim, outside OneDrive. Building
+    Build output defaults to $env:TEMP\littlesoc_sim, outside OneDrive. Building
     under OneDrive can fail with "Could not remove the obj directory".
 
     Before each simulation the runner copies every Src\InitMem\*.mem into the
@@ -40,7 +40,7 @@
     Print available test names and exit. Aliases: -l, --list.
 .PARAMETER BuildRoot
     Directory for per-test build and log folders.
-    Default: $env:TEMP\little_soc_sim
+    Default: $env:TEMP\littlesoc_sim
 .PARAMETER Quiet
     Write simulator output to each log only, not to the console.
 .EXAMPLE
@@ -165,7 +165,7 @@ if (-not (Get-Command xvlog -ErrorAction SilentlyContinue)) {
 }
 
 # --- Build root -------------------------------------------------------------
-if (-not $BuildRoot) { $BuildRoot = Join-Path $env:TEMP 'little_soc_sim' }
+if (-not $BuildRoot) { $BuildRoot = Join-Path $env:TEMP 'littlesoc_sim' }
 if ($env:OneDrive -and $BuildRoot.StartsWith($env:OneDrive, [StringComparison]::OrdinalIgnoreCase)) {
     Write-Warning "BuildRoot is inside OneDrive ($BuildRoot). xelab may fail with 'Could not remove the obj directory'."
 }
