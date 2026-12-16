@@ -1,0 +1,16 @@
+# vivado and xsim outputs
+.Xil/
+xsim.dir/
+*.jou
+*.log
+*.pb
+*.wdb
+*.backup.*
+webtalk*
+.sim/
+.synth/
+# software build outputs
+Build/
+*.elf
+# scratch
+*.tmp

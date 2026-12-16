@@ -1,0 +1,8 @@
+[submodule "LittleRISC-V"]
+	path = LittleRISC-V
+	url = https://github.com/JimmyL76/LittleRISC-V.git
+	branch = main
+[submodule "LittleGPU"]
+	path = LittleGPU
+	url = https://github.com/JimmyL76/LittleGPU.git
+	branch = main
