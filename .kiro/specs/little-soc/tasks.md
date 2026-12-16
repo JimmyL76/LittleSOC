@@ -18,10 +18,10 @@ Tasks follow the phases in design.md section "Sequencing". Tracks 2A, 2B and 2C 
 
 - [x] 1.1 Update `design.md` with decisions D1-D6, the measured synthesis numbers, the actual register map, and the pass-2 detail
 - [x] 1.2 Write `requirements.md` and `tasks.md`
-- [ ] 1.3 Create the little-soc git repository
-  - [ ] 1.3.1 `git init`, with a `.gitignore` covering Vivado outputs, `.Xil`, `*.jou`, `*.log`, `*.pb` and `Build/`
-  - [ ] 1.3.2 Add `LittleRISC-V` and `LittleGPU` as submodules from their GitHub URLs, pinned to the current `main` commits
-  - [ ] 1.3.3 Create the directory layout from design.md section "Repository layout"
+- [x] 1.3 Create the little-soc git repository (commit `f970e17`)
+  - [x] 1.3.1 `git init`, with a `.gitignore` covering Vivado outputs, `.Xil`, `*.jou`, `*.log`, `*.pb` and `Build/`
+  - [x] 1.3.2 Add `LittleRISC-V` and `LittleGPU` as submodules from their GitHub URLs, pinned to the current `main` commits (LittleRISC-V `491710a`, LittleGPU `5f5fac7`)
+  - [x] 1.3.3 Create the directory layout from design.md section "Repository layout"
   - _Requirements: 1.1, 1.2, 1.6_
 - [ ] 1.4 Write `little-soc/run_tests.ps1` on the LittleGPU pattern, with a per-test source map that pulls RTL from both submodules, `-BuildRoot` defaulting to `$env:TEMP\little_soc_sim`, and Vivado 2025.2 path discovery. Each test copies its `instr.mem` and generated `.mem` files into its build directory
   - _Requirements: 18.1, 18.2, 18.3_
